@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barber 07 — Praha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8C97A;
+  --gold-dark: #8B6914;
+  --black: #0A0A0A;
+  --dark: #111111;
+  --dark2: #1A1A1A;
+  --dark3: #242424;
+  --white: #F5F0E8;
+  --gray: #888;
+  --gray-light: #555;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  cursor: none;
+}
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; }
+
+/* ===== CUSTOM CURSOR ===== */
+.cursor {
+  width: 12px; height: 12px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.08s ease, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: transform 0.18s ease, width 0.3s, height 0.3s, opacity 0.2s;
+  opacity: 0.6;
+}
+body:hover .cursor { opacity:1; }
+
+/* ===== NOISE OVERLAY ===== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9000;
+  opacity: 0.35;
+}
+
+/* ===== LANGUAGE SWITCHER ===== */
+.lang-bar {
+  position: fixed;
+  top: 20px; right: 24px;
+  z-index: 8000;
+  display: flex;
+  gap: 6px;
+}
+.lang-btn {
+  background: rgba(10,10,10,0.7);
+  border: 1px solid rgba(201,168,76,0.3);
+  color: var(--gray);
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 9px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.25s;
+  backdrop-filter: blur(10px);
+}
+.lang-btn.active, .lang-btn:hover {
+  background: var(--gold);
+  color: var(--black);
+  border-color: var(--gold);
+}
+
+/* ===== NAV ===== */
+nav {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  z-index: 7000;
+  padding: 22px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.4s, padding 0.4s;
+}
+nav.scrolled {
+  background: rgba(10,10,10,0.92);
+  backdrop-filter: blur(20px);
+  padding: 14px 48px;
+  border-bottom: 1px solid rgba(201,168,76,0.12);
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  position: relative;
+}
+.nav-logo span { color: var(--white); }
+.nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gray);
+  position: relative;
+  transition: color 0.25s;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -3px; left: 0;
+  width: 0; height: 1px;
+  background: var(--gold);
+  transition: width 0.3s ease;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-links a:hover::after { width: 100%; }
+.nav-cta {
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 10px 22px;
+  cursor: pointer;
+  transition: all 0.3s;
+  border-radius: 2px;
+}
+.nav-cta:hover {
+  background: var(--gold);
+  color: var(--black);
+}
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+}
+.hamburger span {
+  display: block;
+  width: 24px; height: 1.5px;
+  background: var(--gold);
+  transition: all 0.3s;
+}
+
+/* ===== LOADER ===== */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: var(--black);
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.loader-logo {
+  font-family: var(--font-display);
+  font-size: clamp(60px, 12vw, 120px);
+  letter-spacing: 0.15em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--gold);
+  opacity: 0;
+  animation: loaderLogo 0.8s 0.3s forwards;
+}
+.loader-sub {
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-top: 10px;
+  opacity: 0;
+  animation: loaderLogo 0.8s 0.7s forwards;
+}
+.loader-line {
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin-top: 40px;
+  animation: loaderLine 1.2s 0.5s forwards;
+}
+.loader-scissors {
+  font-size: 36px;
+  margin-top: 30px;
+  opacity: 0;
+  animation: loaderScissors 0.5s 1.2s forwards;
+}
+@keyframes loaderLogo {
+  to { opacity: 1; }
+}
+@keyframes loaderLine {
+  to { width: 200px; }
+}
+@keyframes loaderScissors {
+  0% { opacity:0; transform: rotate(-20deg) scale(0.5); }
+  100% { opacity:1; transform: rotate(0deg) scale(1); }
+}
+.loader-out {
+  animation: loaderOut 0.7s forwards !important;
+}
+@keyframes loaderOut {
+  0% { opacity:1; transform: scale(1); }
+  100% { opacity:0; transform: scale(1.05); pointer-events:none; }
+}
+
+/* ===== HERO ===== */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 0 48px;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 80% at 70% 50%, rgba(201,168,76,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 20% 80%, rgba(201,168,76,0.04) 0%, transparent 50%),
+    linear-gradient(170deg, var(--dark) 0%, var(--black) 100%);
+}
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black, transparent);
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  text-align: center;
+}
+.hero-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: heroFadeUp 0.8s 2s forwards;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: '';
+  width: 40px; height: 1px;
+  background: var(--gold);
+  opacity: 0.5;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(64px, 12vw, 160px);
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  margin-bottom: 30px;
+}
+.hero-title .line1 {
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--white);
+  opacity: 0;
+  transform: translateX(-60px);
+  animation: heroSlideRight 0.9s 2.2s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.hero-title .line2 {
+  display: block;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  opacity: 0;
+  transform: translateX(60px);
+  animation: heroSlideLeft 0.9s 2.5s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.hero-desc {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--gray);
+  max-width: 480px;
+  margin: 0 auto 40px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: heroFadeUp 0.8s 3s forwards;
+}
+.hero-btns {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: heroFadeUp 0.8s 3.2s forwards;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: var(--black);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 16px 36px;
+  border: none;
+  cursor: pointer;
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.4s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(201,168,76,0.3); }
+.btn-primary:hover::before { left: 100%; }
+.btn-outline {
+  background: transparent;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 16px 36px;
+  border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+.btn-outline:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.hero-scroll {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: heroFadeUp 0.8s 3.5s forwards;
+}
+.hero-scroll span {
+  font-size: 9px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+.scroll-line {
+  width: 1px;
+  height: 50px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollPulse 1.5s infinite;
+}
+@keyframes scrollPulse {
+  0%,100% { transform: scaleY(1); opacity:0.6; }
+  50% { transform: scaleY(1.2); opacity:1; }
+}
+.hero-badge {
+  position: absolute;
+  right: 80px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100px; height: 100px;
+  opacity: 0;
+  animation: heroFadeUp 0.8s 3.4s forwards;
+}
+.hero-badge svg {
+  width: 100%; height: 100%;
+  animation: rotateBadge 20s linear infinite;
+}
+.badge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+@keyframes heroFadeUp {
+  to { opacity:1; transform: translateY(0); }
+}
+@keyframes heroSlideRight {
+  to { opacity:1; transform: translateX(0); }
+}
+@keyframes heroSlideLeft {
+  to { opacity:1; transform: translateX(0); }
+}
+@keyframes rotateBadge {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== FLOATING PARTICLES ===== */
+.particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.particle {
+  position: absolute;
+  width: 2px; height: 2px;
+  background: var(--gold);
+  border-radius: 50%;
+  animation: float linear infinite;
+  opacity: 0;
+}
+@keyframes float {
+  0% { transform: translateY(100vh) rotate(0deg); opacity:0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-100px) rotate(720deg); opacity:0; }
+}
+
+/* ===== SECTION BASE ===== */
+section {
+  padding: 120px 48px;
+  position: relative;
+}
+.section-label {
+  font-size: 10px;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-label::before {
+  content: '';
+  width: 30px; height: 1px;
+  background: var(--gold);
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 6vw, 80px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  margin-bottom: 20px;
+}
+.section-title em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ===== ABOUT / INTRO ===== */
+#about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.about-visual {
+  position: relative;
+}
+.about-frame {
+  aspect-ratio: 3/4;
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,0.15);
+  position: relative;
+  overflow: hidden;
+}
+.about-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(201,168,76,0.1) 0%, transparent 60%);
+}
+.about-frame-inner {
+  position: absolute;
+  inset: 20px;
+  border: 1px solid rgba(201,168,76,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scissors-icon {
+  font-size: 80px;
+  opacity: 0.15;
+  filter: grayscale(1);
+}
+.about-corner {
+  position: absolute;
+  width: 24px; height: 24px;
+  border-color: var(--gold);
+  border-style: solid;
+  opacity: 0.6;
+}
+.about-corner.tl { top:-1px; left:-1px; border-width: 2px 0 0 2px; }
+.about-corner.tr { top:-1px; right:-1px; border-width: 2px 2px 0 0; }
+.about-corner.bl { bottom:-1px; left:-1px; border-width: 0 0 2px 2px; }
+.about-corner.br { bottom:-1px; right:-1px; border-width: 0 2px 2px 0; }
+.about-stat {
+  position: absolute;
+  bottom: -20px;
+  right: -20px;
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,0.2);
+  padding: 20px 28px;
+}
+.about-stat-num {
+  font-family: var(--font-display);
+  font-size: 48px;
+  color: var(--gold);
+  line-height: 1;
+}
+.about-stat-label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-top: 4px;
+}
+.about-text p {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--gray);
+  margin-bottom: 20px;
+}
+.about-text strong { color: var(--white); font-weight: 400; }
+.about-features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 32px;
+}
+.about-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(201,168,76,0.04);
+  border: 1px solid rgba(201,168,76,0.08);
+  border-radius: 4px;
+  transition: all 0.3s;
+}
+.about-feature:hover {
+  background: rgba(201,168,76,0.08);
+  border-color: rgba(201,168,76,0.2);
+  transform: translateY(-2px);
+}
+.about-feature-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.about-feature-text {
+  font-size: 12px;
+  color: var(--gray);
+  line-height: 1.5;
+}
+.about-feature-text strong {
+  display: block;
+  color: var(--white);
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+/* ===== ADVANTAGES ===== */
+#advantages {
+  background: var(--dark);
+  position: relative;
+  overflow: hidden;
+}
+#advantages::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+#advantages::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.advantages-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.advantages-header {
+  text-align: center;
+  margin-bottom: 70px;
+}
+.advantages-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: rgba(201,168,76,0.08);
+}
+.adv-card {
+  background: var(--dark);
+  padding: 50px 36px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s;
+  cursor: default;
+}
+.adv-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(201,168,76,0.06) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.adv-card:hover { background: var(--dark2); }
+.adv-card:hover::before { opacity: 1; }
+.adv-card:hover .adv-num { -webkit-text-stroke-color: var(--gold); opacity: 1; }
+.adv-num {
+  font-family: var(--font-display);
+  font-size: 72px;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201,168,76,0.15);
+  line-height: 1;
+  margin-bottom: -10px;
+  transition: all 0.4s;
+  opacity: 0.6;
+}
+.adv-icon {
+  font-size: 32px;
+  margin-bottom: 16px;
+  display: block;
+  transition: transform 0.3s;
+}
+.adv-card:hover .adv-icon { transform: scale(1.15) rotate(-5deg); }
+.adv-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--white);
+  margin-bottom: 12px;
+  font-weight: 400;
+}
+.adv-desc {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--gray);
+}
+.adv-line {
+  width: 30px; height: 1px;
+  background: var(--gold);
+  margin: 16px 0;
+  transition: width 0.4s;
+}
+.adv-card:hover .adv-line { width: 60px; }
+
+/* ===== SERVICES ===== */
+#services {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.services-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 60px;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.services-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--dark2);
+  padding: 4px;
+  border-radius: 4px;
+  flex-wrap: wrap;
+}
+.svc-tab {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gray);
+  padding: 8px 18px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.25s;
+  font-family: var(--font-body);
+}
+.svc-tab.active {
+  background: var(--gold);
+  color: var(--black);
+}
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: rgba(201,168,76,0.06);
+}
+.svc-card {
+  background: var(--dark);
+  padding: 40px 32px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+  cursor: pointer;
+}
+.svc-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  transition: width 0.4s ease;
+}
+.svc-card:hover { background: var(--dark2); transform: translateY(-4px); }
+.svc-card:hover::after { width: 100%; }
+.svc-card-icon {
+  font-size: 36px;
+  margin-bottom: 18px;
+  display: block;
+  transition: transform 0.3s;
+}
+.svc-card:hover .svc-card-icon { transform: scale(1.1); }
+.svc-card-name {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--white);
+  margin-bottom: 10px;
+  font-weight: 400;
+}
+.svc-card-desc {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--gray);
+  margin-bottom: 20px;
+}
+.svc-card-price {
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+.svc-card-price span {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--gray);
+  letter-spacing: 0;
+}
+.svc-card-duration {
+  font-size: 11px;
+  color: var(--gray);
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+
+/* ===== PRICELIST TABLE ===== */
+.price-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 40px;
+}
+.price-table th {
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 16px 24px;
+  background: var(--dark2);
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+}
+.price-table td {
+  padding: 18px 24px;
+  font-size: 14px;
+  color: var(--gray);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.2s;
+}
+.price-table tr:hover td {
+  background: rgba(201,168,76,0.03);
+  color: var(--white);
+}
+.price-table .price-val {
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+
+/* ===== TEAM ===== */
+#team {
+  background: var(--dark);
+  position: relative;
+  overflow: hidden;
+}
+.team-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.team-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.team-card {
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,0.08);
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+  position: relative;
+}
+.team-card:hover {
+  border-color: rgba(201,168,76,0.3);
+  transform: translateY(-8px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(201,168,76,0.08);
+}
+.team-photo {
+  aspect-ratio: 1;
+  background: var(--dark3);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.team-photo-inner {
+  font-size: 80px;
+  opacity: 0.15;
+  transition: all 0.4s;
+}
+.team-card:hover .team-photo-inner {
+  opacity: 0.25;
+  transform: scale(1.1);
+}
+.team-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 50%, var(--dark2) 100%);
+}
+.team-photo-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(201,168,76,0.1) 0%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+  z-index: 1;
+}
+.team-card:hover .team-photo-overlay { opacity: 1; }
+.team-info {
+  padding: 24px;
+}
+.team-name {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--white);
+  margin-bottom: 4px;
+}
+.team-role {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+.team-bio {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--gray);
+}
+
+/* ===== CONTACT ===== */
+#contact {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 80px;
+  align-items: start;
+}
+.contact-info h2 {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5vw, 70px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  margin-bottom: 30px;
+}
+.contact-info h2 em {
+  font-style: normal;
+  color: var(--gold);
+}
+.contact-items {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.contact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.contact-item-icon {
+  width: 44px; height: 44px;
+  background: rgba(201,168,76,0.08);
+  border: 1px solid rgba(201,168,76,0.15);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+.contact-item:hover .contact-item-icon {
+  background: rgba(201,168,76,0.15);
+  border-color: var(--gold);
+}
+.contact-item-text {
+  flex: 1;
+}
+.contact-item-label {
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.contact-item-value {
+  font-size: 15px;
+  color: var(--white);
+  line-height: 1.5;
+}
+.hours-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.hours-day {
+  font-size: 12px;
+  color: var(--gray);
+}
+.hours-day strong { color: var(--white); }
+
+/* ===== MAP ===== */
+.map-container {
+  position: relative;
+  border: 1px solid rgba(201,168,76,0.15);
+  overflow: hidden;
+}
+.map-container::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 1px solid rgba(201,168,76,0.08);
+  pointer-events: none;
+  z-index: 1;
+}
+.map-container iframe {
+  width: 100%;
+  height: 460px;
+  display: block;
+  filter: grayscale(0.6) contrast(1.1) brightness(0.85);
+  transition: filter 0.4s;
+}
+.map-container:hover iframe {
+  filter: grayscale(0.2) contrast(1.05) brightness(0.95);
+}
+.map-overlay {
+  position: absolute;
+  top: 20px; left: 20px;
+  background: rgba(10,10,10,0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(201,168,76,0.25);
+  padding: 14px 18px;
+  z-index: 2;
+}
+.map-overlay-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+}
+.map-overlay-addr {
+  font-size: 12px;
+  color: var(--gray);
+  margin-top: 4px;
+}
+
+/* ===== FOOTER ===== */
+footer {
+  background: var(--dark);
+  border-top: 1px solid rgba(201,168,76,0.1);
+  padding: 60px 48px 40px;
+}
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 60px;
+  margin-bottom: 60px;
+}
+.footer-brand {
+  font-family: var(--font-display);
+  font-size: 40px;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  margin-bottom: 16px;
+}
+.footer-brand span { color: var(--white); }
+.footer-tagline {
+  font-size: 13px;
+  color: var(--gray);
+  line-height: 1.7;
+  max-width: 280px;
+}
+.footer-col h4 {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+.footer-col ul { list-style: none; }
+.footer-col li {
+  font-size: 13px;
+  color: var(--gray);
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.footer-col li:hover { color: var(--white); }
+.footer-bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: 30px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.footer-copy {
+  font-size: 12px;
+  color: rgba(136,136,136,0.5);
+}
+.footer-social {
+  display: flex;
+  gap: 12px;
+}
+.social-btn {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(201,168,76,0.15);
+  background: transparent;
+  border-radius: 2px;
+  color: var(--gray);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  font-family: var(--font-body);
+}
+.social-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(201,168,76,0.08);
+}
+
+/* ===== SCROLL REVEAL ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ===== MOBILE NAV ===== */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10,10,10,0.97);
+  backdrop-filter: blur(20px);
+  z-index: 6500;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+.mobile-nav.open { display: flex; }
+.mobile-nav a {
+  font-family: var(--font-display);
+  font-size: 36px;
+  letter-spacing: 0.12em;
+  color: var(--white);
+  transition: color 0.25s;
+}
+.mobile-nav a:hover { color: var(--gold); }
+.mobile-nav-close {
+  position: absolute;
+  top: 24px; right: 24px;
+  font-size: 28px;
+  color: var(--gray);
+  cursor: pointer;
+  background: none;
+  border: none;
+  transition: color 0.25s;
+}
+.mobile-nav-close:hover { color: var(--gold); }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  #about { grid-template-columns: 1fr; gap: 40px; }
+  .about-visual { max-width: 400px; }
+  .advantages-grid { grid-template-columns: 1fr 1fr; }
+  .services-grid { grid-template-columns: 1fr 1fr; }
+  .team-grid { grid-template-columns: 1fr 1fr; }
+  .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 768px) {
+  section { padding: 80px 24px; }
+  nav { padding: 18px 24px; }
+  nav.scrolled { padding: 12px 24px; }
+  .nav-links, .nav-cta { display: none; }
+  .hamburger { display: flex; }
+  .lang-bar { top: 16px; right: 70px; }
+  #hero { padding: 0 24px; }
+  .hero-badge { display: none; }
+  .advantages-grid { grid-template-columns: 1fr; }
+  .services-grid { grid-template-columns: 1fr; }
+  .team-grid { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr; gap: 30px; }
+  .footer-bottom { flex-direction: column; text-align: center; }
+  .cursor, .cursor-ring { display: none; }
+  body { cursor: auto; }
+  .services-header { flex-direction: column; align-items: flex-start; }
+  .about-stat { position: static; margin-top: 16px; display: inline-block; }
+  .price-table { font-size: 13px; }
+  .price-table th, .price-table td { padding: 12px 16px; }
+}
+@media (max-width: 480px) {
+  .hero-btns { flex-direction: column; align-items: center; }
+  .about-features { grid-template-columns: 1fr; }
+  .hours-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== HIDDEN LANG CLASSES ===== */
+[data-lang] { display: none; }
+.lang-cs [data-lang="cs"],
+.lang-en [data-lang="en"],
+.lang-de [data-lang="de"],
+.lang-ru [data-lang="ru"] { display: inherit; }
+span[data-lang].lang-cs,
+span[data-lang].lang-en,
+span[data-lang].lang-de,
+span[data-lang].lang-ru { display: inline; }
+</style>
+</head>
+
+<body class="lang-cs" id="body">
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">BARBER 07</div>
+  <div class="loader-sub">Praha · Barbershop</div>
+  <div class="loader-line"></div>
+  <div class="loader-scissors">✂</div>
+</div>
+
+<!-- LANGUAGE BAR -->
+<div class="lang-bar">
+  <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+  <button class="lang-btn" onclick="setLang('en')">EN</button>
+  <button class="lang-btn" onclick="setLang('de')">DE</button>
+  <button class="lang-btn" onclick="setLang('ru')">RU</button>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">BARBER <span>07</span></div>
+  <ul class="nav-links">
+    <li><a href="#about"><span data-lang="cs">O nás</span><span data-lang="en">About</span><span data-lang="de">Über uns</span><span data-lang="ru">О нас</span></a></li>
+    <li><a href="#advantages"><span data-lang="cs">Výhody</span><span data-lang="en">Why Us</span><span data-lang="de">Vorteile</span><span data-lang="ru">Преимущества</span></a></li>
+    <li><a href="#services"><span data-lang="cs">Služby</span><span data-lang="en">Services</span><span data-lang="de">Leistungen</span><span data-lang="ru">Услуги</span></a></li>
+    <li><a href="#team"><span data-lang="cs">Tým</span><span data-lang="en">Team</span><span data-lang="de">Team</span><span data-lang="ru">Команда</span></a></li>
+    <li><a href="#contact"><span data-lang="cs">Kontakt</span><span data-lang="en">Contact</span><span data-lang="de">Kontakt</span><span data-lang="ru">Контакт</span></a></li>
+  </ul>
+  <button class="nav-cta">
+    <span data-lang="cs">Rezervace</span>
+    <span data-lang="en">Book Now</span>
+    <span data-lang="de">Buchung</span>
+    <span data-lang="ru">Запись</span>
+  </button>
+  <div class="hamburger" id="hamburger" onclick="toggleMobileNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-close" onclick="toggleMobileNav()">✕</button>
+  <a href="#about" onclick="toggleMobileNav()"><span data-lang="cs">O nás</span><span data-lang="en">About</span><span data-lang="de">Über uns</span><span data-lang="ru">О нас</span></a>
+  <a href="#advantages" onclick="toggleMobileNav()"><span data-lang="cs">Výhody</span><span data-lang="en">Why Us</span><span data-lang="de">Vorteile</span><span data-lang="ru">Преимущества</span></a>
+  <a href="#services" onclick="toggleMobileNav()"><span data-lang="cs">Služby</span><span data-lang="en">Services</span><span data-lang="de">Leistungen</span><span data-lang="ru">Услуги</span></a>
+  <a href="#team" onclick="toggleMobileNav()"><span data-lang="cs">Tým</span><span data-lang="en">Team</span><span data-lang="de">Team</span><span data-lang="ru">Команда</span></a>
+  <a href="#contact" onclick="toggleMobileNav()"><span data-lang="cs">Kontakt</span><span data-lang="en">Contact</span><span data-lang="de">Kontakt</span><span data-lang="ru">Контакт</span></a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span data-lang="cs">Praha · Barbershop · Od 2020</span>
+      <span data-lang="en">Prague · Barbershop · Since 2020</span>
+      <span data-lang="de">Prag · Barbershop · Seit 2020</span>
+      <span data-lang="ru">Прага · Барбершоп · С 2020</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="line1">BARBER</span>
+      <span class="line2">07</span>
+    </h1>
+    <p class="hero-desc">
+      <span data-lang="cs">Prémiový barbershop v srdci Prahy. Přesný střih, péče o vousy a skutečné řemeslo — pro muže, kteří vědí, jak mají vypadat.</span>
+      <span data-lang="en">Premium barbershop in the heart of Prague. Precise cuts, beard care, and true craftsmanship — for men who know how they should look.</span>
+      <span data-lang="de">Premium Barbershop im Herzen von Prag. Präziser Schnitt, Bartpflege und echtes Handwerk — für Männer, die wissen, wie sie aussehen sollen.</span>
+      <span data-lang="ru">Премиальный барбершоп в сердце Праги. Точная стрижка, уход за бородой и настоящее мастерство — для мужчин, которые знают свой стиль.</span>
+    </p>
+    <div class="hero-btns">
+      <button class="btn-primary">
+        <span data-lang="cs">Objednat se</span>
+        <span data-lang="en">Book Appointment</span>
+        <span data-lang="de">Termin buchen</span>
+        <span data-lang="ru">Записаться</span>
+      </button>
+      <button class="btn-outline">
+        <span data-lang="cs">Naše služby</span>
+        <span data-lang="en">Our Services</span>
+        <span data-lang="de">Unsere Leistungen</span>
+        <span data-lang="ru">Наши услуги</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="hero-badge">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="46" stroke="rgba(201,168,76,0.3)" stroke-width="1"/>
+      <path id="circlePath" d="M 50,50 m -38,0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0" fill="none"/>
+      <text fill="rgba(201,168,76,0.6)" font-size="9.5" font-family="DM Sans" letter-spacing="3.5">
+        <textPath href="#circlePath">BARBER 07 · PRAHA · PREMIUM · </textPath>
+      </text>
+    </svg>
+    <div class="badge-center">✂</div>
+  </div>
+
+  <div class="hero-scroll">
+    <span data-lang="cs">Přejeďte dolů</span>
+    <span data-lang="en">Scroll down</span>
+    <span data-lang="de">Scrollen</span>
+    <span data-lang="ru">Вниз</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" style="padding: 120px 48px;">
+  <div style="max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center;">
+    <div class="about-visual reveal">
+      <div class="about-frame">
+        <div class="about-frame-inner">
+          <div class="scissors-icon">✂</div>
+        </div>
+        <div class="about-corner tl"></div>
+        <div class="about-corner tr"></div>
+        <div class="about-corner bl"></div>
+        <div class="about-corner br"></div>
+        <div style="position:absolute;bottom:24px;left:24px;right:24px;background:rgba(10,10,10,0.8);padding:20px;backdrop-filter:blur(10px);">
+          <div style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Praha 2 · Vinohrady</div>
+          <div style="font-family:var(--font-serif);font-size:17px;color:var(--white);">50.1097° N, 14.4724° E</div>
+        </div>
+      </div>
+      <div class="about-stat reveal reveal-delay-2">
+        <div class="about-stat-num">4.9</div>
+        <div class="about-stat-label">
+          <span data-lang="cs">Hodnocení Google</span>
+          <span data-lang="en">Google Rating</span>
+          <span data-lang="de">Google Bewertung</span>
+          <span data-lang="ru">Рейтинг Google</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-text reveal reveal-delay-1">
+      <div class="section-label">
+        <span data-lang="cs">Kdo jsme</span>
+        <span data-lang="en">Who we are</span>
+        <span data-lang="de">Wer wir sind</span>
+        <span data-lang="ru">Кто мы</span>
+      </div>
+      <h2 class="section-title">
+        <span data-lang="cs">Řemeslo, <em>styl</em>, vášeň</span>
+        <span data-lang="en">Craft, <em>style</em>, passion</span>
+        <span data-lang="de">Handwerk, <em>Stil</em>, Leidenschaft</span>
+        <span data-lang="ru">Мастерство, <em>стиль</em>, страсть</span>
+      </h2>
+      <p style="font-size:15px;line-height:1.9;color:var(--gray);margin-bottom:16px;">
+        <span data-lang="cs"><strong style="color:var(--white);">Barber 07</strong> je prémiový pánský barbershop v srdci Prahy. Naše filosofie je jednoduchá — každý klient si zaslouží dokonalý výsledek, věnovaný čas a příjemnou atmosféru.</span>
+        <span data-lang="en"><strong style="color:var(--white);">Barber 07</strong> is a premium men's barbershop in the heart of Prague. Our philosophy is simple — every client deserves a perfect result, dedicated time, and a pleasant atmosphere.</span>
+        <span data-lang="de"><strong style="color:var(--white);">Barber 07</strong> ist ein Premium-Herrenbarbershop im Herzen von Prag. Unsere Philosophie ist einfach — jeder Kunde verdient ein perfektes Ergebnis, persönliche Aufmerksamkeit und eine angenehme Atmosphäre.</span>
+        <span data-lang="ru"><strong style="color:var(--white);">Barber 07</strong> — это премиальный мужской барбершоп в сердце Праги. Наша философия проста — каждый клиент заслуживает безупречного результата, персонального внимания и приятной атмосферы.</span>
+      </p>
+      <p style="font-size:15px;line-height:1.9;color:var(--gray);">
+        <span data-lang="cs">Specializujeme se na klasické i moderní střihy, holení břitvou, péči o vousy a komplexní styling. Používáme výhradně prémiové produkty a neustále sledujeme světové trendy.</span>
+        <span data-lang="en">We specialize in classic and modern haircuts, straight razor shaves, beard care, and complete styling. We use only premium products and constantly follow global trends.</span>
+        <span data-lang="de">Wir spezialisieren uns auf klassische und moderne Haarschnitte, Rasur mit dem geraden Rasiermesser, Bartpflege und komplettes Styling. Wir verwenden ausschließlich Premium-Produkte und verfolgen ständig globale Trends.</span>
+        <span data-lang="ru">Мы специализируемся на классических и современных стрижках, бритье опасной бритвой, уходе за бородой и комплексном стайлинге. Используем исключительно премиальные продукты и следим за мировыми трендами.</span>
+      </p>
+      <div class="about-features" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px;">
+        <div class="about-feature">
+          <div class="about-feature-icon">✂</div>
+          <div class="about-feature-text">
+            <strong><span data-lang="cs">Precizní střihy</span><span data-lang="en">Precise cuts</span><span data-lang="de">Präzise Schnitte</span><span data-lang="ru">Точные стрижки</span></strong>
+            <span data-lang="cs">Každý milimetr záleží</span><span data-lang="en">Every millimeter matters</span><span data-lang="de">Jeder Millimeter zählt</span><span data-lang="ru">Каждый миллиметр важен</span>
+          </div>
+        </div>
+        <div class="about-feature">
+          <div class="about-feature-icon">🪒</div>
+          <div class="about-feature-text">
+            <strong><span data-lang="cs">Klasické holení</span><span data-lang="en">Classic shave</span><span data-lang="de">Klassische Rasur</span><span data-lang="ru">Классическое бритьё</span></strong>
+            <span data-lang="cs">Tradiční technika</span><span data-lang="en">Traditional technique</span><span data-lang="de">Traditionelle Technik</span><span data-lang="ru">Традиционная техника</span>
+          </div>
+        </div>
+        <div class="about-feature">
+          <div class="about-feature-icon">⭐</div>
+          <div class="about-feature-text">
+            <strong><span data-lang="cs">Premium produkty</span><span data-lang="en">Premium products</span><span data-lang="de">Premium Produkte</span><span data-lang="ru">Премиум продукты</span></strong>
+            <span data-lang="cs">Světové značky</span><span data-lang="en">World-class brands</span><span data-lang="de">Weltklasse Marken</span><span data-lang="ru">Мировые бренды</span>
+          </div>
+        </div>
+        <div class="about-feature">
+          <div class="about-feature-icon">📍</div>
+          <div class="about-feature-text">
+            <strong><span data-lang="cs">Praha 2</span><span data-lang="en">Prague 2</span><span data-lang="de">Prag 2</span><span data-lang="ru">Прага 2</span></strong>
+            <span data-lang="cs">Snadná dostupnost</span><span data-lang="en">Easy to reach</span><span data-lang="de">Gut erreichbar</span><span data-lang="ru">Удобное расположение</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="advantages-inner">
+    <div class="advantages-header reveal">
+      <div class="section-label" style="justify-content:center;">
+        <span data-lang="cs">Proč my</span>
+        <span data-lang="en">Why choose us</span>
+        <span data-lang="de">Warum wir</span>
+        <span data-lang="ru">Почему мы</span>
+      </div>
+      <h2 class="section-title">
+        <span data-lang="cs">Naše <em>výhody</em></span>
+        <span data-lang="en">Our <em>advantages</em></span>
+        <span data-lang="de">Unsere <em>Vorteile</em></span>
+        <span data-lang="ru">Наши <em>преимущества</em></span>
+      </h2>
+    </div>
+    <div class="advantages-grid">
+      <div class="adv-card reveal">
+        <div class="adv-num">01</div>
+        <span class="adv-icon">🏆</span>
+        <h3 class="adv-title"><span data-lang="cs">Mistři řemesla</span><span data-lang="en">Master craftsmen</span><span data-lang="de">Meister des Handwerks</span><span data-lang="ru">Мастера своего дела</span></h3>
+        <div class="adv-line"></div>
+        <p class="adv-desc"><span data-lang="cs">Naši barbeři mají roky zkušeností a neustále se vzdělávají v nejnovějších technikách. Každý střih je dílem mistra.</span><span data-lang="en">Our barbers have years of experience and continuously learn the latest techniques. Every cut is a masterpiece.</span><span data-lang="de">Unsere Barber haben jahrelange Erfahrung und bilden sich ständig in den neuesten Techniken weiter.</span><span data-lang="ru">Наши барберы имеют многолетний опыт и постоянно совершенствуют мастерство. Каждая стрижка — произведение искусства.</span></p>
+      </div>
+      <div class="adv-card reveal reveal-delay-1">
+        <div class="adv-num">02</div>
+        <span class="adv-icon">✨</span>
+        <h3 class="adv-title"><span data-lang="cs">Prémiová péče</span><span data-lang="en">Premium care</span><span data-lang="de">Premium Pflege</span><span data-lang="ru">Премиальный уход</span></h3>
+        <div class="adv-line"></div>
+        <p class="adv-desc"><span data-lang="cs">Používáme pouze nejlepší produkty pro vlasy a vousy. Vaše spokojenost a zdraví vlasů jsou naší prioritou.</span><span data-lang="en">We use only the best hair and beard products. Your satisfaction and hair health are our priority.</span><span data-lang="de">Wir verwenden nur die besten Haar- und Bartprodukte. Ihre Zufriedenheit und Haargesundheit haben oberste Priorität.</span><span data-lang="ru">Используем только лучшие продукты для волос и бороды. Ваша удовлетворённость и здоровье волос — наш приоритет.</span></p>
+      </div>
+      <div class="adv-card reveal reveal-delay-2">
+        <div class="adv-num">03</div>
+        <span class="adv-icon">🕐</span>
+        <h3 class="adv-title"><span data-lang="cs">Online rezervace</span><span data-lang="en">Online booking</span><span data-lang="de">Online Buchung</span><span data-lang="ru">Онлайн запись</span></h3>
+        <div class="adv-line"></div>
+        <p class="adv-desc"><span data-lang="cs">Jednoduše si rezervujte termín online 24/7. Žádné čekání, žádný stres. Váš čas je pro nás cenný.</span><span data-lang="en">Easily book your appointment online 24/7. No waiting, no stress. Your time is valuable to us.</span><span data-lang="de">Buchen Sie Ihren Termin einfach online 24/7. Kein Warten, kein Stress. Ihre Zeit ist uns wertvoll.</span><span data-lang="ru">Легко бронируйте онлайн 24/7. Без ожидания, без стресса. Мы ценим ваше время.</span></p>
+      </div>
+      <div class="adv-card reveal reveal-delay-1">
+        <div class="adv-num">04</div>
+        <span class="adv-icon">🌍</span>
+        <h3 class="adv-title"><span data-lang="cs">Vícejazyčný servis</span><span data-lang="en">Multilingual service</span><span data-lang="de">Mehrsprachiger Service</span><span data-lang="ru">Многоязычный сервис</span></h3>
+        <div class="adv-line"></div>
+        <p class="adv-desc"><span data-lang="cs">Hovoříme česky, anglicky, německy a rusky. Každý zákazník se u nás cítí jako doma, bez ohledu na původ.</span><span data-lang="en">We speak Czech, English, German, and Russian. Every customer feels at home with us, regardless of origin.</span><span data-lang="de">Wir sprechen Tschechisch, Englisch, Deutsch und Russisch. Jeder Kunde fühlt sich bei uns zu Hause.</span><span data-lang="ru">Говорим на чешском, английском, немецком и русском. Каждый клиент чувствует себя как дома.</span></p>
+      </div>
+      <div class="adv-card reveal reveal-delay-2">
+        <div class="adv-num">05</div>
+        <span class="adv-icon">💰</span>
+        <h3 class="adv-title"><span data-lang="cs">Férové ceny</span><span data-lang="en">Fair prices</span><span data-lang="de">Faire Preise</span><span data-lang="ru">Честные цены</span></h3>
+        <div class="adv-line"></div>
+        <p class="adv-desc"><span data-lang="cs">Prémiová kvalita nemusí znamenat přemrštěné ceny. Nabízíme nejlepší poměr cena-výkon v Praze.</span><span data-lang="en">Premium quality doesn't have to mean inflated prices. We offer the best value for money in Prague.</span><span data-lang="de">Premium-Qualität muss keine überhöhten Preise bedeuten. Wir bieten das beste Preis-Leistungs-Verhältnis in Prag.</span><span data-lang="ru">Премиальное качество не означает завышенных цен. Лучшее соотношение цена-качество в Праге.</span></p>
+      </div>
+      <div class="adv-card reveal reveal-delay-3">
+        <div class="adv-num">06</div>
+        <span class="adv-icon">🎯</span>
+        <h3 class="adv-title"><span data-lang="cs">100% spokojenost</span><span data-lang="en">100% satisfaction</span><span data-lang="de">100% Zufriedenheit</span><span data-lang="ru">100% удовлетворённость</span></h3>
+        <div class="adv-line"></div>
+        <p class="adv-desc"><span data-lang="cs">Opustíte nás spokojeni nebo to napravíme. Garantujeme, že si zamilujete svůj nový vzhled.</span><span data-lang="en">You'll leave satisfied or we'll make it right. We guarantee you'll love your new look.</span><span data-lang="de">Sie verlassen uns zufrieden oder wir machen es richtig. Wir garantieren, dass Sie Ihren neuen Look lieben werden.</span><span data-lang="ru">Вы уйдёте довольным или мы исправим. Гарантируем, что вам понравится новый образ.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" style="padding: 120px 48px;">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="services-header reveal">
+      <div>
+        <div class="section-label">
+          <span data-lang="cs">Co nabízíme</span>
+          <span data-lang="en">What we offer</span>
+          <span data-lang="de">Was wir anbieten</span>
+          <span data-lang="ru">Что мы предлагаем</span>
+        </div>
+        <h2 class="section-title">
+          <span data-lang="cs">Naše <em>služby</em></span>
+          <span data-lang="en">Our <em>services</em></span>
+          <span data-lang="de">Unsere <em>Leistungen</em></span>
+          <span data-lang="ru">Наши <em>услуги</em></span>
+        </h2>
+      </div>
+    </div>
+
+    <div class="services-grid">
+      <div class="svc-card reveal">
+        <span class="svc-card-icon">✂</span>
+        <div class="svc-card-name">
+          <span data-lang="cs">Pánský střih</span><span data-lang="en">Men's Haircut</span><span data-lang="de">Herrenhaarschnitt</span><span data-lang="ru">Мужская стрижка</span>
+        </div>
+        <p class="svc-card-desc">
+          <span data-lang="cs">Klasický nebo moderní střih přizpůsobený vašemu stylu a tvaru obličeje. Fade, crop, undercut a více.</span>
+          <span data-lang="en">Classic or modern cut tailored to your style and face shape. Fade, crop, undercut and more.</span>
+          <span data-lang="de">Klassischer oder moderner Schnitt, angepasst an Ihren Stil und Ihre Gesichtsform.</span>
+          <span data-lang="ru">Классическая или современная стрижка, подобранная под ваш стиль и форму лица.</span>
+        </p>
+        <div class="svc-card-price">450 <span>Kč</span></div>
+        <div class="svc-card-duration">⏱ 45 min</div>
+      </div>
+      <div class="svc-card reveal reveal-delay-1">
+        <span class="svc-card-icon">🪒</span>
+        <div class="svc-card-name">
+          <span data-lang="cs">Holení břitvou</span><span data-lang="en">Straight Razor Shave</span><span data-lang="de">Rasur mit dem Messer</span><span data-lang="ru">Бритьё опасной бритвой</span>
+        </div>
+        <p class="svc-card-desc">
+          <span data-lang="cs">Tradiční holení s horkou žínkou, holicím krémem a přímou břitvou. Luxusní zážitek.</span>
+          <span data-lang="en">Traditional shave with hot towel, shaving cream, and straight razor. A luxurious experience.</span>
+          <span data-lang="de">Traditionelle Rasur mit heißem Tuch, Rasiercreme und geradem Rasiermesser.</span>
+          <span data-lang="ru">Традиционное бритьё с горячим полотенцем, кремом и опасной бритвой. Роскошный опыт.</span>
+        </p>
+        <div class="svc-card-price">350 <span>Kč</span></div>
+        <div class="svc-card-duration">⏱ 30 min</div>
+      </div>
+      <div class="svc-card reveal reveal-delay-2">
+        <span class="svc-card-icon">🧔</span>
+        <div class="svc-card-name">
+          <span data-lang="cs">Střih + vousy</span><span data-lang="en">Cut + Beard</span><span data-lang="de">Schnitt + Bart</span><span data-lang="ru">Стрижка + борода</span>
+        </div>
+        <p class="svc-card-desc">
+          <span data-lang="cs">Kompletní pánský styling — střih vlasů i úprava vousů v jednom sezení.</span>
+          <span data-lang="en">Complete men's styling — haircut and beard trim in one session.</span>
+          <span data-lang="de">Komplettes Herrenstyling — Haarschnitt und Bartpflege in einer Sitzung.</span>
+          <span data-lang="ru">Комплексный мужской стайлинг — стрижка и оформление бороды за одно посещение.</span>
+        </p>
+        <div class="svc-card-price">700 <span>Kč</span></div>
+        <div class="svc-card-duration">⏱ 75 min</div>
+      </div>
+      <div class="svc-card reveal">
+        <span class="svc-card-icon">👦</span>
+        <div class="svc-card-name">
+          <span data-lang="cs">Dětský střih</span><span data-lang="en">Kids' Haircut</span><span data-lang="de">Kinderhaarschnitt</span><span data-lang="ru">Детская стрижка</span>
+        </div>
+        <p class="svc-card-desc">
+          <span data-lang="cs">Střih pro nejmenší ve věku do 12 let. Příjemné prostředí a trpělivý přístup.</span>
+          <span data-lang="en">Haircut for children up to age 12. Pleasant environment and patient approach.</span>
+          <span data-lang="de">Haarschnitt für Kinder bis 12 Jahre. Angenehme Atmosphäre und geduldiger Ansatz.</span>
+          <span data-lang="ru">Стрижка для детей до 12 лет. Приятная обстановка и терпеливый подход.</span>
+        </p>
+        <div class="svc-card-price">300 <span>Kč</span></div>
+        <div class="svc-card-duration">⏱ 30 min</div>
+      </div>
+      <div class="svc-card reveal reveal-delay-1">
+        <span class="svc-card-icon">💆</span>
+        <div class="svc-card-name">
+          <span data-lang="cs">Masáž hlavy</span><span data-lang="en">Head Massage</span><span data-lang="de">Kopfmassage</span><span data-lang="ru">Массаж головы</span>
+        </div>
+        <p class="svc-card-desc">
+          <span data-lang="cs">Relaxační masáž vlasové pokožky pro stimulaci pokožky a uklidnění mysli.</span>
+          <span data-lang="en">Relaxing scalp massage to stimulate the scalp and calm the mind.</span>
+          <span data-lang="de">Entspannende Kopfhautmassage zur Stimulation der Kopfhaut und Beruhigung des Geistes.</span>
+          <span data-lang="ru">Расслабляющий массаж кожи головы для стимуляции и успокоения.</span>
+        </p>
+        <div class="svc-card-price">200 <span>Kč</span></div>
+        <div class="svc-card-duration">⏱ 15 min</div>
+      </div>
+      <div class="svc-card reveal reveal-delay-2">
+        <span class="svc-card-icon">💈</span>
+        <div class="svc-card-name">
+          <span data-lang="cs">VIP balíček</span><span data-lang="en">VIP Package</span><span data-lang="de">VIP Paket</span><span data-lang="ru">VIP пакет</span>
+        </div>
+        <p class="svc-card-desc">
+          <span data-lang="cs">Kompletní péče — střih, vousy, holení, masáž hlavy. Ultimátní barber zážitek.</span>
+          <span data-lang="en">Complete care — cut, beard, shave, head massage. The ultimate barber experience.</span>
+          <span data-lang="de">Vollständige Pflege — Schnitt, Bart, Rasur, Kopfmassage. Das ultimative Barber-Erlebnis.</span>
+          <span data-lang="ru">Полный уход — стрижка, борода, бритьё, массаж головы. Абсолютный барбер-опыт.</span>
+        </p>
+        <div class="svc-card-price">1100 <span>Kč</span></div>
+        <div class="svc-card-duration">⏱ 120 min</div>
+      </div>
+    </div>
+
+    <!-- Price table -->
+    <div style="margin-top:60px;" class="reveal">
+      <h3 style="font-family:var(--font-serif);font-size:24px;color:var(--white);font-weight:400;margin-bottom:20px;">
+        <span data-lang="cs">Kompletní ceník</span>
+        <span data-lang="en">Full Pricelist</span>
+        <span data-lang="de">Vollständige Preisliste</span>
+        <span data-lang="ru">Полный прайс-лист</span>
+      </h3>
+      <table class="price-table">
+        <thead>
+          <tr>
+            <th><span data-lang="cs">Služba</span><span data-lang="en">Service</span><span data-lang="de">Leistung</span><span data-lang="ru">Услуга</span></th>
+            <th><span data-lang="cs">Délka</span><span data-lang="en">Duration</span><span data-lang="de">Dauer</span><span data-lang="ru">Длительность</span></th>
+            <th><span data-lang="cs">Cena</span><span data-lang="en">Price</span><span data-lang="de">Preis</span><span data-lang="ru">Цена</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span data-lang="cs">Pánský střih</span><span data-lang="en">Men's haircut</span><span data-lang="de">Herrenhaarschnitt</span><span data-lang="ru">Мужская стрижка</span></td><td>45 min</td><td class="price-val">450 Kč</td></tr>
+          <tr><td><span data-lang="cs">Střih + úprava vousů</span><span data-lang="en">Cut + beard trim</span><span data-lang="de">Schnitt + Bartpflege</span><span data-lang="ru">Стрижка + борода</span></td><td>75 min</td><td class="price-val">700 Kč</td></tr>
+          <tr><td><span data-lang="cs">Holení břitvou</span><span data-lang="en">Straight razor shave</span><span data-lang="de">Geradlinige Rasur</span><span data-lang="ru">Бритьё опасной бритвой</span></td><td>30 min</td><td class="price-val">350 Kč</td></tr>
+          <tr><td><span data-lang="cs">Úprava vousů</span><span data-lang="en">Beard trim only</span><span data-lang="de">Nur Bartpflege</span><span data-lang="ru">Только борода</span></td><td>30 min</td><td class="price-val">300 Kč</td></tr>
+          <tr><td><span data-lang="cs">Dětský střih (do 12 let)</span><span data-lang="en">Kids' cut (under 12)</span><span data-lang="de">Kinderschnitt (unter 12)</span><span data-lang="ru">Детская стрижка (до 12)</span></td><td>30 min</td><td class="price-val">300 Kč</td></tr>
+          <tr><td><span data-lang="cs">Masáž hlavy</span><span data-lang="en">Head massage</span><span data-lang="de">Kopfmassage</span><span data-lang="ru">Массаж головы</span></td><td>15 min</td><td class="price-val">200 Kč</td></tr>
+          <tr><td><span data-lang="cs">VIP balíček</span><span data-lang="en">VIP package</span><span data-lang="de">VIP Paket</span><span data-lang="ru">VIP пакет</span></td><td>120 min</td><td class="price-val">1100 Kč</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="team-inner">
+    <div class="team-header reveal">
+      <div class="section-label" style="justify-content:center;">
+        <span data-lang="cs">Lidé za nůžkami</span>
+        <span data-lang="en">The people behind the scissors</span>
+        <span data-lang="de">Die Menschen hinter der Schere</span>
+        <span data-lang="ru">Люди за ножницами</span>
+      </div>
+      <h2 class="section-title">
+        <span data-lang="cs">Náš <em>tým</em></span>
+        <span data-lang="en">Our <em>team</em></span>
+        <span data-lang="de">Unser <em>Team</em></span>
+        <span data-lang="ru">Наша <em>команда</em></span>
+      </h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="team-photo">
+          <div class="team-photo-inner">💈</div>
+          <div class="team-photo-overlay"></div>
+        </div>
+        <div class="team-info">
+          <div class="team-name">Martin K.</div>
+          <div class="team-role">
+            <span data-lang="cs">Hlavní barber</span><span data-lang="en">Head Barber</span><span data-lang="de">Hauptbarber</span><span data-lang="ru">Главный барбер</span>
+          </div>
+          <p class="team-bio">
+            <span data-lang="cs">10 let zkušeností, specialista na fade střihy a klasické holení. Absolvoval školení v Londýně a Barceloně.</span>
+            <span data-lang="en">10 years of experience, specialist in fade cuts and classic shaves. Trained in London and Barcelona.</span>
+            <span data-lang="de">10 Jahre Erfahrung, Spezialist für Fade-Schnitte und klassische Rasur. Ausgebildet in London und Barcelona.</span>
+            <span data-lang="ru">10 лет опыта, специалист по fade-стрижкам и классическому бритью. Обучался в Лондоне и Барселоне.</span>
+          </p>
+        </div>
+      </div>
+      <div class="team-card reveal reveal-delay-1">
+        <div class="team-photo">
+          <div class="team-photo-inner">✂</div>
+          <div class="team-photo-overlay"></div>
+        </div>
+        <div class="team-info">
+          <div class="team-name">Tomáš V.</div>
+          <div class="team-role">
+            <span data-lang="cs">Senior barber</span><span data-lang="en">Senior Barber</span><span data-lang="de">Senior Barber</span><span data-lang="ru">Старший барбер</span>
+          </div>
+          <p class="team-bio">
+            <span data-lang="cs">Expert na moderní účesy a péči o vousy. Sleduje světové trendy a přináší je přímo k vám.</span>
+            <span data-lang="en">Expert in modern hairstyles and beard care. Follows global trends and brings them right to you.</span>
+            <span data-lang="de">Experte für moderne Frisuren und Bartpflege. Verfolgt globale Trends und bringt sie zu Ihnen.</span>
+            <span data-lang="ru">Эксперт по современным стрижкам и уходу за бородой. Следит за мировыми трендами.</span>
+          </p>
+        </div>
+      </div>
+      <div class="team-card reveal reveal-delay-2">
+        <div class="team-photo">
+          <div class="team-photo-inner">🪒</div>
+          <div class="team-photo-overlay"></div>
+        </div>
+        <div class="team-info">
+          <div class="team-name">Jan P.</div>
+          <div class="team-role">
+            <span data-lang="cs">Barber & stylista</span><span data-lang="en">Barber & Stylist</span><span data-lang="de">Barber & Stylist</span><span data-lang="ru">Барбер и стилист</span>
+          </div>
+          <p class="team-bio">
+            <span data-lang="cs">Specialista na kreativní střihy a barvení. Pomůže vám najít unikátní styl, který sedí přesně vám.</span>
+            <span data-lang="en">Specialist in creative cuts and coloring. Helps you find a unique style that fits you perfectly.</span>
+            <span data-lang="de">Spezialist für kreative Schnitte und Färbung. Hilft Ihnen, einen einzigartigen Stil zu finden.</span>
+            <span data-lang="ru">Специалист по творческим стрижкам и окрашиванию. Поможет найти уникальный стиль.</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="padding: 120px 48px;">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="contact-grid">
+      <div class="reveal">
+        <div class="section-label">
+          <span data-lang="cs">Najdete nás</span>
+          <span data-lang="en">Find us</span>
+          <span data-lang="de">Finden Sie uns</span>
+          <span data-lang="ru">Найдите нас</span>
+        </div>
+        <h2 style="font-family:var(--font-display);font-size:clamp(40px,5vw,70px);line-height:1;letter-spacing:0.04em;margin-bottom:30px;">
+          <span data-lang="cs">Přijďte<br><em style="font-style:normal;color:var(--gold);">k nám</em></span>
+          <span data-lang="en">Come<br><em style="font-style:normal;color:var(--gold);">visit us</em></span>
+          <span data-lang="de">Kommen<br><em style="font-style:normal;color:var(--gold);">Sie zu uns</em></span>
+          <span data-lang="ru">Приходите<br><em style="font-style:normal;color:var(--gold);">к нам</em></span>
+        </h2>
+        <div class="contact-items">
+          <div class="contact-item">
+            <div class="contact-item-icon">📍</div>
+            <div class="contact-item-text">
+              <div class="contact-item-label">
+                <span data-lang="cs">Adresa</span><span data-lang="en">Address</span><span data-lang="de">Adresse</span><span data-lang="ru">Адрес</span>
+              </div>
+              <div class="contact-item-value">Praha 2, Vinohrady<br><span style="font-size:13px;color:var(--gray);">50.109752°N 14.4724539°E</span></div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">🕐</div>
+            <div class="contact-item-text">
+              <div class="contact-item-label">
+                <span data-lang="cs">Otevírací doba</span><span data-lang="en">Opening hours</span><span data-lang="de">Öffnungszeiten</span><span data-lang="ru">Часы работы</span>
+              </div>
+              <div class="hours-grid">
+                <div class="hours-day"><strong><span data-lang="cs">Po–Pá</span><span data-lang="en">Mon–Fri</span><span data-lang="de">Mo–Fr</span><span data-lang="ru">Пн–Пт</span></strong></div>
+                <div class="hours-day">9:00 – 20:00</div>
+                <div class="hours-day"><strong><span data-lang="cs">Sobota</span><span data-lang="en">Saturday</span><span data-lang="de">Samstag</span><span data-lang="ru">Суббота</span></strong></div>
+                <div class="hours-day">9:00 – 18:00</div>
+                <div class="hours-day"><strong><span data-lang="cs">Neděle</span><span data-lang="en">Sunday</span><span data-lang="de">Sonntag</span><span data-lang="ru">Воскресенье</span></strong></div>
+                <div class="hours-day"><span data-lang="cs">Zavřeno</span><span data-lang="en">Closed</span><span data-lang="de">Geschlossen</span><span data-lang="ru">Закрыто</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">📞</div>
+            <div class="contact-item-text">
+              <div class="contact-item-label">
+                <span data-lang="cs">Telefon</span><span data-lang="en">Phone</span><span data-lang="de">Telefon</span><span data-lang="ru">Телефон</span>
+              </div>
+              <div class="contact-item-value">+420 XXX XXX XXX</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">🌐</div>
+            <div class="contact-item-text">
+              <div class="contact-item-label">
+                <span data-lang="cs">Jazyky</span><span data-lang="en">Languages</span><span data-lang="de">Sprachen</span><span data-lang="ru">Языки</span>
+              </div>
+              <div class="contact-item-value" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.2);padding:3px 10px;border-radius:2px;font-size:12px;">🇨🇿 CS</span>
+                <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.2);padding:3px 10px;border-radius:2px;font-size:12px;">🇬🇧 EN</span>
+                <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.2);padding:3px 10px;border-radius:2px;font-size:12px;">🇩🇪 DE</span>
+                <span style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.2);padding:3px 10px;border-radius:2px;font-size:12px;">🇷🇺 RU</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary" style="width:100%;">
+          <span data-lang="cs">Rezervovat termín online</span>
+          <span data-lang="en">Book an appointment online</span>
+          <span data-lang="de">Online Termin buchen</span>
+          <span data-lang="ru">Записаться онлайн</span>
+        </button>
+      </div>
+
+      <div class="reveal reveal-delay-2">
+        <div class="map-container">
+          <div class="map-overlay">
+            <div class="map-overlay-title">BARBER 07</div>
+            <div class="map-overlay-addr">Praha 2, Vinohrady</div>
+          </div>
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2561.042534!2d14.4724539!3d50.109752!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470bedbc200423d9%3A0xb108d591e6110bfa!2sBarber%2007!5e0!3m2!1scs!2scz!4v1704000000000!5m2!1scs!2scz"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Barber 07 Location">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">BARBER <span>07</span></div>
+      <p class="footer-tagline">
+        <span data-lang="cs">Prémiový barbershop v srdci Prahy. Přesný střih, péče o vousy, skutečné řemeslo.</span>
+        <span data-lang="en">Premium barbershop in the heart of Prague. Precise cuts, beard care, true craftsmanship.</span>
+        <span data-lang="de">Premium Barbershop im Herzen von Prag. Präziser Schnitt, Bartpflege, echtes Handwerk.</span>
+        <span data-lang="ru">Премиальный барбершоп в сердце Праги. Точные стрижки, уход за бородой, настоящее мастерство.</span>
+      </p>
+    </div>
+    <div class="footer-col">
+      <h4><span data-lang="cs">Navigace</span><span data-lang="en">Navigation</span><span data-lang="de">Navigation</span><span data-lang="ru">Навигация</span></h4>
+      <ul>
+        <li><a href="#about"><span data-lang="cs">O nás</span><span data-lang="en">About</span><span data-lang="de">Über uns</span><span data-lang="ru">О нас</span></a></li>
+        <li><a href="#advantages"><span data-lang="cs">Výhody</span><span data-lang="en">Advantages</span><span data-lang="de">Vorteile</span><span data-lang="ru">Преимущества</span></a></li>
+        <li><a href="#services"><span data-lang="cs">Služby</span><span data-lang="en">Services</span><span data-lang="de">Leistungen</span><span data-lang="ru">Услуги</span></a></li>
+        <li><a href="#team"><span data-lang="cs">Tým</span><span data-lang="en">Team</span><span data-lang="de">Team</span><span data-lang="ru">Команда</span></a></li>
+        <li><a href="#contact"><span data-lang="cs">Kontakt</span><span data-lang="en">Contact</span><span data-lang="de">Kontakt</span><span data-lang="ru">Контакт</span></a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4><span data-lang="cs">Otevírací doba</span><span data-lang="en">Hours</span><span data-lang="de">Öffnungszeiten</span><span data-lang="ru">Часы работы</span></h4>
+      <ul>
+        <li><span data-lang="cs">Po – Pá: 9:00–20:00</span><span data-lang="en">Mon – Fri: 9:00–20:00</span><span data-lang="de">Mo – Fr: 9:00–20:00</span><span data-lang="ru">Пн – Пт: 9:00–20:00</span></li>
+        <li><span data-lang="cs">Sobota: 9:00–18:00</span><span data-lang="en">Saturday: 9:00–18:00</span><span data-lang="de">Samstag: 9:00–18:00</span><span data-lang="ru">Суббота: 9:00–18:00</span></li>
+        <li><span data-lang="cs">Neděle: Zavřeno</span><span data-lang="en">Sunday: Closed</span><span data-lang="de">Sonntag: Geschlossen</span><span data-lang="ru">Воскресенье: Закрыто</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2024 Barber 07 · Praha · <span data-lang="cs">Všechna práva vyhrazena</span><span data-lang="en">All rights reserved</span><span data-lang="de">Alle Rechte vorbehalten</span><span data-lang="ru">Все права защищены</span></div>
+    <div class="footer-social">
+      <button class="social-btn">in</button>
+      <button class="social-btn">ig</button>
+      <button class="social-btn">fb</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===== LOADER =====
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const loader = document.getElementById('loader');
+    loader.classList.add('loader-out');
+    setTimeout(() => loader.style.display = 'none', 700);
+  }, 2200);
+});
+
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = -100, my = -100, rx = -100, ry = -100;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  if (cursor) { cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; }
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  if (ring) { ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; }
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a, button, .svc-card, .adv-card, .team-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    if (cursor) { cursor.style.width='20px'; cursor.style.height='20px'; }
+    if (ring) { ring.style.width='60px'; ring.style.height='60px'; ring.style.opacity='0.3'; }
+  });
+  el.addEventListener('mouseleave', () => {
+    if (cursor) { cursor.style.width='12px'; cursor.style.height='12px'; }
+    if (ring) { ring.style.width='36px'; ring.style.height='36px'; ring.style.opacity='0.6'; }
+  });
+});
+
+// ===== PARTICLES =====
+const pCont = document.getElementById('particles');
+for (let i = 0; i < 20; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.width = p.style.height = (Math.random() * 3 + 1) + 'px';
+  p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+  p.style.animationDelay = (Math.random() * 10) + 's';
+  p.style.opacity = Math.random() * 0.5;
+  pCont.appendChild(p);
+}
+
+// ===== NAVBAR SCROLL =====
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ===== SCROLL REVEAL =====
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// ===== LANGUAGE SWITCHER =====
+function setLang(lang) {
+  document.getElementById('body').className = 'lang-' + lang;
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim().toLowerCase() === lang);
+  });
+}
+
+// ===== MOBILE NAV =====
+function toggleMobileNav() {
+  document.getElementById('mobileNav').classList.toggle('open');
+}
+
+// ===== SMOOTH SCROLL for buttons =====
+document.querySelector('.btn-outline') && document.querySelector('.btn-outline').addEventListener('click', () => {
+  document.getElementById('services').scrollIntoView({behavior:'smooth'});
+});
+document.querySelectorAll('.btn-primary').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.getElementById('contact').scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
